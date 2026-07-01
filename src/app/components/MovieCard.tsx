@@ -7,6 +7,7 @@ import { PencilIcon, Trash2Icon, CheckIcon, XIcon } from "lucide-react"
 import { deleteMovieAction } from "@/lib/actions"
 import type { MovieWatch } from "@/types"
 import EditMovieDialog from "./EditMovieDialog"
+import { RatingGlyph } from "./RatingPicker"
 
 interface Props {
   movie: MovieWatch
@@ -110,6 +111,16 @@ export default function MovieCard({
                   </button>
                 </div>
               )}
+            </div>
+          )}
+
+          {movie.rating && !menuOpen && (
+            <div
+              className="absolute right-1.5 top-1.5 flex h-7 min-w-7 items-center justify-center bg-black/75 px-1.5 text-white"
+              aria-label={`Rating: ${movie.rating.toLowerCase()}`}
+              title={`Rating: ${movie.rating.toLowerCase()}`}
+            >
+              <RatingGlyph rating={movie.rating} />
             </div>
           )}
         </div>

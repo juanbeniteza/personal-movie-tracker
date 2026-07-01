@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { XIcon, SearchIcon, CheckIcon, LoaderIcon } from "lucide-react"
 import { addMovieAction, unlockAction } from "@/lib/actions"
+import RatingPicker from "./RatingPicker"
+import type { MovieRating } from "@/types"
 import type { TmdbSearchResult } from "@/lib/tmdb"
 
 const PLATFORMS = [
@@ -37,10 +39,25 @@ export default function AddMovieDialog() {
   const [results, setResults] = useState<TmdbSearchResult[]>([])
   const [selected, setSelected] = useState<TmdbSearchResult | null>(null)
   const [platform, setPlatform] = useState("Cinema")
+  const [rating, setRating] = useState<MovieRating | null>(null)
   const [watchDate, setWatchDate] = useState(localTodayISO)
   const [isSearching, setIsSearching] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
+
+  const close = useCallback(() => {
+    setOpen(false)
+    setPasswordInput("")
+    setPasswordError(false)
+    setQuery("")
+    setResults([])
+    setSelected(null)
+    setPlatform("Cinema")
+    setRating(null)
+    setWatchDate(localTodayISO())
+    // Preserve unlocked state within the same browser session
+    setIsUnlocked(sessionStorage.getItem("movie_authed") === "1")
+  }, [])
 
   // Scroll form into view when a film is selected
   useEffect(() => {
@@ -58,12 +75,11 @@ export default function AddMovieDialog() {
     }
     document.addEventListener("keydown", onKey)
     return () => document.removeEventListener("keydown", onKey)
-  }, [])
+  }, [close])
 
   // Debounced TMDB search
   useEffect(() => {
     if (query.trim().length < 2) {
-      setResults([])
       return
     }
     const timer = setTimeout(async () => {
@@ -79,22 +95,15 @@ export default function AddMovieDialog() {
     return () => clearTimeout(timer)
   }, [query])
 
-  const close = useCallback(() => {
-    setOpen(false)
-    setPasswordInput("")
-    setPasswordError(false)
-    setQuery("")
-    setResults([])
-    setSelected(null)
-    setPlatform("Cinema")
-    setWatchDate(localTodayISO())
-    // Preserve unlocked state within the same browser session
-    setIsUnlocked(sessionStorage.getItem("movie_authed") === "1")
-  }, [])
-
   function handleOpen() {
     setIsUnlocked(sessionStorage.getItem("movie_authed") === "1")
     setOpen(true)
+  }
+
+  function handleQueryChange(value: string) {
+    setQuery(value)
+    setSelected(null)
+    if (value.trim().length < 2) setResults([])
   }
 
   async function handleUnlock(e: React.FormEvent) {
@@ -127,6 +136,7 @@ export default function AddMovieDialog() {
         ? selected.posterUrl.replace("/w185/", "/w500/")
         : "",
       platform,
+      rating,
       watchDate,
     })
     setIsSubmitting(false)
@@ -204,7 +214,7 @@ export default function AddMovieDialog() {
                       type="text"
                       placeholder="Search title..."
                       value={query}
-                      onChange={e => { setQuery(e.target.value); setSelected(null) }}
+                      onChange={e => handleQueryChange(e.target.value)}
                       className="w-full pl-9 pr-4 py-2.5 text-sm bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:border-black dark:focus:border-white transition-colors"
                     />
                     {isSearching && (
@@ -298,6 +308,8 @@ export default function AddMovieDialog() {
                         {selected.year && <p className="text-xs text-zinc-400">{selected.year}</p>}
                       </div>
                     </div>
+
+                    <RatingPicker value={rating} onChange={setRating} />
 
                     {/* Platform */}
                     <div>
