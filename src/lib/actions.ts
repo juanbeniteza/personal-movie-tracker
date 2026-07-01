@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache"
 import { cookies } from "next/headers"
 import { prisma } from "@/lib/prisma"
+import { isMovieRating } from "@/lib/ratings"
+import type { MovieRating } from "@/types"
 
 export async function unlockAction(password: string): Promise<{ ok: boolean }> {
   if (password === process.env.ADD_PASSWORD) {
@@ -29,6 +31,7 @@ export async function addMovieAction(data: {
   tmdbId: number | null
   posterUrl: string
   platform: string
+  rating: MovieRating | null
   watchDate: string // YYYY-MM-DD
 }): Promise<Result> {
   const store = await cookies()
@@ -45,6 +48,7 @@ export async function addMovieAction(data: {
       tmdbId: data.tmdbId,
       posterUrl: data.posterUrl,
       platform: data.platform,
+      rating: isMovieRating(data.rating) ? data.rating : null,
       watchDate,
     },
   })
@@ -65,7 +69,7 @@ export async function deleteMovieAction(id: string): Promise<Result> {
 
 export async function editMovieAction(
   id: string,
-  data: { platform: string; watchDate: string }
+  data: { platform: string; watchDate: string; rating: MovieRating | null }
 ): Promise<Result> {
   const store = await cookies()
   if (store.get("movie_auth")?.value !== process.env.ADD_PASSWORD) {
@@ -75,6 +79,7 @@ export async function editMovieAction(
     where: { id },
     data: {
       platform: data.platform,
+      rating: isMovieRating(data.rating) ? data.rating : null,
       watchDate: new Date(`${data.watchDate}T00:00:00.000Z`),
     },
   })

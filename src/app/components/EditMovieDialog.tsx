@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { XIcon } from "lucide-react"
 import { editMovieAction } from "@/lib/actions"
+import RatingPicker from "./RatingPicker"
 import type { MovieWatch } from "@/types"
 
 const PLATFORMS = [
@@ -34,6 +35,7 @@ interface Props {
 export default function EditMovieDialog({ movie, onClose }: Props) {
   const router = useRouter()
   const [platform, setPlatform] = useState(movie.platform)
+  const [rating, setRating] = useState(movie.rating)
   const [watchDate, setWatchDate] = useState(utcDateToInputValue(movie.watchDate))
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState("")
@@ -51,7 +53,7 @@ export default function EditMovieDialog({ movie, onClose }: Props) {
     e.preventDefault()
     setIsSubmitting(true)
     setError("")
-    const result = await editMovieAction(movie.id, { platform, watchDate })
+    const result = await editMovieAction(movie.id, { platform, watchDate, rating })
     if (result.ok) {
       router.refresh()
       onClose()
@@ -92,6 +94,8 @@ export default function EditMovieDialog({ movie, onClose }: Props) {
             )}
             <p className="text-sm font-semibold">{movie.title}</p>
           </div>
+
+          <RatingPicker value={rating} onChange={setRating} />
 
           {/* Platform */}
           <div>

@@ -4,6 +4,7 @@ import { useState, useMemo } from "react"
 import Image from "next/image"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import type { MovieWatch } from "@/types"
+import { RatingGlyph } from "./RatingPicker"
 
 interface Props {
   movies: MovieWatch[]
@@ -199,7 +200,18 @@ export default function CalendarView({ movies }: Props) {
                   </div>
                 )}
                 <div>
-                  <p className="text-sm font-semibold">{movie.title}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold">{movie.title}</p>
+                    {movie.rating && (
+                      <span
+                        className="text-zinc-500 dark:text-zinc-400"
+                        aria-label={`Rating: ${movie.rating.toLowerCase()}`}
+                        title={`Rating: ${movie.rating.toLowerCase()}`}
+                      >
+                        <RatingGlyph rating={movie.rating} />
+                      </span>
+                    )}
+                  </div>
                   <p className="mt-1 text-xs text-zinc-400">{movie.platform}</p>
                 </div>
               </div>

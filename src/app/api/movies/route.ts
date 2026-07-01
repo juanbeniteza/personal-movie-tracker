@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { isMovieRating } from "@/lib/ratings"
 import { searchMovie } from "@/lib/tmdb"
 import type { CreateMovieBody } from "@/types"
 
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 })
   }
 
-  const { title, platform, watchDate, year } = body as CreateMovieBody & { year?: string }
+  const { title, platform, watchDate, year, rating } = body as CreateMovieBody & { year?: string }
   if (!title || !platform) {
     return NextResponse.json(
       { error: "title and platform are required" },
@@ -46,6 +47,7 @@ export async function POST(request: NextRequest) {
         title,
         watchDate: resolvedDate,
         platform,
+        rating: isMovieRating(rating) ? rating : null,
         tmdbId,
         posterUrl,
       },

@@ -14,5 +14,13 @@ model MovieWatch {
   platform  String
   tmdbId    Int?
   posterUrl String
+  rating    Rating?
   createdAt DateTime @default(now())
+}
+
+enum Rating {
+  LOVE
+  LIKE
+  MEH
+  HATE
 }
